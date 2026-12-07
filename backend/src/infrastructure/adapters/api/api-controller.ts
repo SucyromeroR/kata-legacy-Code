@@ -1,11 +1,13 @@
 import type { LoggerPort } from '../../../application/ports/logger.port';
 import type { MigrateCodePort } from '../../../application/ports/migrate-code.port';
 import { InvalidMigrationError, MigrationTimeoutError } from '../../../domain/errors/migration-errors';
-import { parseMigrationRequest } from '../request-security/request-validation';
+import { parseMigrationRequest, textField } from '../request-security/request-validation';
+import type { TokenService } from '../request-security/token-service';
 import { HttpError } from './http-error';
 
 export interface ApiRequest {
   readonly requestId: string;
+  readonly authorization?: string | undefined;
   readonly body: unknown;
 }
 
@@ -18,11 +20,19 @@ export interface ApiResponse {
 export class ApiController {
   constructor(
     private readonly migrateCode: MigrateCodePort,
+    private readonly tokens: TokenService,
     private readonly logger: LoggerPort,
   ) {}
 
+  login(request: ApiRequest): Promise<ApiResponse> {
+    return this.respond(request, async () => ({
+      token: await this.tokens.login(textField(request.body, 'username'), textField(request.body, 'password')),
+    }));
+  }
+
   migrate(request: ApiRequest): Promise<ApiResponse> {
     return this.respond(request, async () => {
+      await this.tokens.verify(request.authorization);
       const { source, target } = parseMigrationRequest(request.body);
       return this.migrateCode.execute({ requestId: request.requestId, source, target });
     });

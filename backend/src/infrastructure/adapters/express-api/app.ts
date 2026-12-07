@@ -10,6 +10,7 @@ export function createApp(controller: ApiController): Express {
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  app.post('/api/auth/login', handle((request) => controller.login(request)));
   app.post('/api/migrations', handle((request) => controller.migrate(request)));
 
   app.use((_req, res) => {
@@ -21,7 +22,7 @@ export function createApp(controller: ApiController): Express {
 
 function handle(action: (request: ApiRequest) => Promise<ApiResponse>): RequestHandler {
   return async (req, res) => {
-    const { status, body } = await action({ requestId: randomUUID(), body: req.body });
+    const { status, body } = await action({ requestId: randomUUID(), authorization: req.get('authorization'), body: req.body });
     res.status(status).json(body);
   };
 }

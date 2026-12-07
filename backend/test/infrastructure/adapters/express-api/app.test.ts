@@ -4,12 +4,21 @@ import request from 'supertest';
 import { createMigrateCode } from '../../../../src/infrastructure/composition-root';
 import { ApiController } from '../../../../src/infrastructure/adapters/api/api-controller';
 import { createApp } from '../../../../src/infrastructure/adapters/express-api/app';
+import { TokenService } from '../../../../src/infrastructure/adapters/request-security/token-service';
 
 const logger = { log: sinon.stub() };
-const app = createApp(new ApiController(createMigrateCode(logger), logger));
-const post = (body: object) => request(app).post('/api/migrations').send(body);
+const tokens = new TokenService('demo', { get: async () => 'x'.repeat(32) });
+const app = createApp(new ApiController(createMigrateCode(logger), tokens, logger));
+let bearer: string;
+const post = (body: object, target = app) => request(target).post('/api/migrations').set('Authorization', bearer).send(body);
 
 describe('API', () => {
+  before(async () => {
+    const response = await request(app).post('/api/auth/login').send({ username: 'demo', password: 'x'.repeat(32) });
+    expect(response.status).to.equal(200);
+    bearer = `Bearer ${response.body.token}`;
+  });
+
   it('GET /health responde ok', async () => {
     const response = await request(app).get('/health');
     expect(response.status).to.equal(200);
@@ -31,12 +40,21 @@ describe('API', () => {
   it('responde 413 a un cuerpo enorme', async () => {
     expect((await post({ source: 'A'.repeat(200_000), target: 'node' })).status).to.equal(413);
   });
+  it('responde 401 sin token', async () => {
+    const response = await request(app).post('/api/migrations').send({ source: 'MOVE 1 TO A', target: 'node' });
+    expect(response.status).to.equal(401);
+  });
+  it('responde 401 a credenciales incorrectas y 400 si faltan', async () => {
+    const login = (body: object) => request(app).post('/api/auth/login').send(body);
+    expect((await login({ username: 'demo', password: 'no' })).status).to.equal(401);
+    expect((await login({ username: 'demo' })).status).to.equal(400);
+  });
   it('responde 404 a una ruta desconocida', async () => {
     expect((await request(app).get('/otra')).status).to.equal(404);
   });
   it('no revela detalles de un error interno', async () => {
-    const broken = new ApiController({ execute: () => { throw new Error('detalle interno'); } }, logger);
-    const response = await request(createApp(broken)).post('/api/migrations').send({ source: 'X', target: 'node' });
+    const broken = new ApiController({ execute: () => { throw new Error('detalle interno'); } }, tokens, logger);
+    const response = await post({ source: 'X', target: 'node' }, createApp(broken));
     expect(response.status).to.equal(500);
     expect(response.text).not.to.match(/detalle|at /);
   });
