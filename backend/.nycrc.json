@@ -1,0 +1,7 @@
+{
+  "all": true,
+  "excludeAfterRemap": false,
+  "include": ["dist/src/**/*.js"],
+  "exclude": ["dist/src/server.js", "dist/src/lambda.js"],
+  "reporter": ["text", "lcov"]
+}

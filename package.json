@@ -9,5 +9,9 @@
   ],
   "engines": {
     "node": ">=24"
+  },
+  "scripts": {
+    "test": "npm test -w backend",
+    "coverage": "npm run coverage -w backend"
   }
 }
