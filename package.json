@@ -1,0 +1,13 @@
+{
+  "name": "kata-legacy-code",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motor de migración de COBOL a Node.js con interfaz Angular",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}
