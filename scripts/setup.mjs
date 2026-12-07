@@ -13,7 +13,7 @@ if (!existsSync(envFile)) {
   const pem = privateKey.export({ type: 'pkcs8', format: 'pem' });
   const lines = [
     'PORT=3000',
-    'CORS_ORIGIN=http://localhost:4200',
+    'CORS_ORIGIN=http://localhost:4300',
     'DEMO_USER=demo',
     `DEMO_PASSWORD=${randomBytes(9).toString('hex')}`,
     `JWT_SECRET=${randomBytes(32).toString('hex')}`,

@@ -14,7 +14,7 @@ let privateKey: string;
 const secrets = { get: async (name: string) => (name === 'JWE_PRIVATE_KEY' ? privateKey : password) };
 const tokens = new TokenService('demo', secrets);
 const encryption = new JweEncryption(secrets);
-const config = { corsOrigin: 'http://localhost:4200', trustedProxies: 0 };
+const config = { corsOrigin: 'http://localhost:4300', trustedProxies: 0 };
 const controller = new ApiController(createMigrateCode(logger), tokens, encryption, logger);
 const app = createApp(controller, config);
 
@@ -85,7 +85,7 @@ describe('API', () => {
   });
   it('solo permite el origen del frontend', async () => {
     const response = await request(app).get('/health').set('Origin', 'https://otro.example');
-    expect(response.headers['access-control-allow-origin']).to.equal('http://localhost:4200');
+    expect(response.headers['access-control-allow-origin']).to.equal('http://localhost:4300');
   });
   it('limita los intentos de login', async () => {
     const limited = createApp(controller, config);

@@ -10,7 +10,7 @@ export interface Config {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port: Number(env.PORT ?? 3000),
-    corsOrigin: env.CORS_ORIGIN ?? 'http://localhost:4200',
+    corsOrigin: env.CORS_ORIGIN ?? 'http://localhost:4300',
     trustedProxies: Number(env.TRUSTED_PROXIES ?? 0),
     demoUser: env.DEMO_USER ?? 'demo',
     awsSecretId: env.AWS_SECRET_ID,
