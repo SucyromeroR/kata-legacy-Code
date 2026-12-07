@@ -1,0 +1,85 @@
+<div class="columns">
+  <section class="card">
+    <h2>Código COBOL</h2>
+    <div class="examples">
+      <span>Ejemplos:</span>
+      @for (example of examples; track example.name) {
+        <button type="button" (click)="useExample(example.source)">{{ example.name }}</button>
+      }
+    </div>
+    <textarea aria-label="Código COBOL" spellcheck="false" placeholder="Pegue aquí su código COBOL" [(ngModel)]="source"></textarea>
+    <div class="actions">
+      <label>
+        Lenguaje destino
+        <select [(ngModel)]="target">
+          <option value="node">Node.js</option>
+        </select>
+      </label>
+      <button type="button" class="primary" [disabled]="loading() || !source().trim()" (click)="migrate()">
+        {{ loading() ? 'Migrando…' : 'Migrar' }}
+      </button>
+    </div>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Código Node.js</h2>
+    @if (result(); as result) {
+      <pre><code>{{ result.code }}</code></pre>
+    } @else {
+      <p class="empty">Aquí aparecerá el código migrado.</p>
+    }
+  </section>
+</div>
+
+@if (result()?.report; as report) {
+  <section class="card report">
+    <h2>Reporte</h2>
+    <dl>
+      <div><dt>Cobertura</dt><dd>{{ report.stats.coveragePercent }} %</dd></div>
+      <div><dt>Líneas totales</dt><dd>{{ report.stats.totalLines }}</dd></div>
+      <div><dt>Migradas</dt><dd>{{ report.stats.migratedLines }}</dd></div>
+      <div><dt>Sin soporte</dt><dd>{{ report.stats.unsupportedLines }}</dd></div>
+    </dl>
+
+    <h3>Reglas aplicadas</h3>
+    @if (report.rulesApplied.length) {
+      <table>
+        <thead><tr><th>Regla</th><th>Nombre</th><th>Usos</th><th>Líneas</th></tr></thead>
+        <tbody>
+          @for (rule of report.rulesApplied; track rule.ruleId) {
+            <tr>
+              <td>{{ rule.ruleId }}</td>
+              <td>{{ rule.name }}</td>
+              <td>{{ rule.occurrences }}</td>
+              <td>{{ rule.lines.join(', ') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="empty">No se aplicó ninguna regla.</p>
+    }
+
+    <h3>Warnings</h3>
+    @if (report.warnings.length) {
+      <table>
+        <thead><tr><th>Severidad</th><th>Línea</th><th>Código</th><th>Detalle</th></tr></thead>
+        <tbody>
+          @for (warning of report.warnings; track $index) {
+            <tr>
+              <td><span class="severity" [class]="warning.severity">{{ severities[warning.severity] }}</span></td>
+              <td>{{ warning.line }}</td>
+              <td><code>{{ warning.code }}</code></td>
+              <td>{{ warning.message }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="empty">Sin warnings.</p>
+    }
+  </section>
+}

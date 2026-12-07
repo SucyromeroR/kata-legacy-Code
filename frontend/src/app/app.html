@@ -8,7 +8,9 @@
   }
 </header>
 <main>
-  @if (!auth.loggedIn()) {
+  @if (auth.loggedIn()) {
+    <app-migration />
+  } @else {
     <app-login />
   }
 </main>
