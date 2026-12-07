@@ -11,7 +11,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "npm test -w backend",
+    "test": "npm test -w backend && npm test -w frontend -- --watch=false",
     "coverage": "npm run coverage -w backend"
   }
 }
