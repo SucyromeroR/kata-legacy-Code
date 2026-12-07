@@ -1,0 +1,28 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.angular/
+
+# Pruebas
+coverage/
+.nyc_output/
+
+# Secretos y llaves
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keys/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Sistema y editor
+.DS_Store
+.idea/
+.vscode/
+*.log
