@@ -37,6 +37,7 @@
     "precoverage": "npm run clean && npm run build",
     "coverage": "nyc mocha",
     "start": "node --env-file=../.env dist/src/server.js",
-    "prestart": "npm run build"
+    "prestart": "npm run build",
+    "build:lambda": "esbuild src/lambda.ts --bundle --platform=node --target=node24 --minify --outfile=dist/lambda/index.js"
   }
 }

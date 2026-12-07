@@ -3,6 +3,8 @@ export interface Config {
   readonly corsOrigin: string;
   readonly trustedProxies: number;
   readonly demoUser: string;
+  /** Si existe, los secretos se leen de AWS Secrets Manager. */
+  readonly awsSecretId: string | undefined;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -11,5 +13,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     corsOrigin: env.CORS_ORIGIN ?? 'http://localhost:4200',
     trustedProxies: Number(env.TRUSTED_PROXIES ?? 0),
     demoUser: env.DEMO_USER ?? 'demo',
+    awsSecretId: env.AWS_SECRET_ID,
   };
 }

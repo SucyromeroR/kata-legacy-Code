@@ -7,6 +7,7 @@ import { ApiController } from './adapters/api/api-controller';
 import { JweEncryption } from './adapters/encryption/jwe.encryption';
 import { ConsoleLogger } from './adapters/logging/console.logger';
 import { TokenService } from './adapters/request-security/token-service';
+import { AwsSecrets } from './adapters/secrets/aws.secrets';
 import { EnvSecrets } from './adapters/secrets/env.secrets';
 import type { Config } from './config/config';
 
@@ -17,7 +18,7 @@ export function createMigrateCode(logger: LoggerPort): MigrateCodeUseCase {
 
 export function createController(config: Config): ApiController {
   const logger = new ConsoleLogger();
-  const secrets = new EnvSecrets();
+  const secrets = config.awsSecretId ? new AwsSecrets(config.awsSecretId) : new EnvSecrets();
   return new ApiController(
     createMigrateCode(logger),
     new TokenService(config.demoUser, secrets),
