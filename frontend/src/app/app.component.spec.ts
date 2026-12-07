@@ -9,7 +9,7 @@ describe('App', () => {
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('h1')?.textContent).toContain('Legacy2Modern');
+    expect(element.querySelector('h1')?.textContent).toContain('Motor de Migración');
     expect(element.querySelector('app-login')).not.toBeNull();
   });
 });

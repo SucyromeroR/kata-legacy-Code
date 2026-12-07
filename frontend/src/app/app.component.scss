@@ -3,7 +3,7 @@ header {
   justify-content: space-between;
   align-items: center;
   padding: 16px 32px;
-  background: var(--surface);
+  background: #00317E;
   border-bottom: 1px solid var(--line);
 }
 
@@ -14,10 +14,11 @@ header p {
 
 header h1 {
   font-size: 1.35rem;
+  color: white;
 }
 
 header p {
-  color: var(--muted);
+  color: white;
 }
 
 main {
