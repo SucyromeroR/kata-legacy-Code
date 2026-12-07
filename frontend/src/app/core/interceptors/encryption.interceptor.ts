@@ -4,7 +4,6 @@ import { from, of, switchMap } from 'rxjs';
 import { CryptoService } from '../services/crypto.service';
 import { MIGRATIONS_URL } from '../services/migration.service';
 
-/** Cifra el código antes de enviarlo y descifra el resultado. */
 export const encryptionInterceptor: HttpInterceptorFn = (request, next) => {
   if (request.url !== MIGRATIONS_URL) return next(request);
 

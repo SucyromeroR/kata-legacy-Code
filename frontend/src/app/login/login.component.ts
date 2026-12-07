@@ -6,7 +6,8 @@ import { errorMessage } from '../core/services/error-message';
 @Component({
   selector: 'app-login',
   imports: [FormsModule],
-  templateUrl: './login.html',
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss',
 })
 export class Login {
   private readonly auth = inject(AuthService);

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { MigrationResult, MigrationService } from '../core/services/migration.service';
-import { Migration } from './migration';
+import { Migration } from './migration.component';
 
 const result: MigrationResult = {
   code: 'logger.info("<img src=x onerror=alert(1)>");',

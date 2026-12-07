@@ -7,8 +7,8 @@ import { EXAMPLES } from '../examples/examples';
 @Component({
   selector: 'app-migration',
   imports: [FormsModule],
-  templateUrl: './migration.html',
-  styleUrl: './migration.css',
+  templateUrl: './migration.component.html',
+  styleUrl: './migration.component.scss',
 })
 export class Migration {
   private readonly migrations = inject(MigrationService);

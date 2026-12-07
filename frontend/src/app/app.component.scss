@@ -1,0 +1,27 @@
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+header h1,
+header p {
+  margin: 0;
+}
+
+header h1 {
+  font-size: 1.35rem;
+}
+
+header p {
+  color: var(--muted);
+}
+
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 32px;
+}
