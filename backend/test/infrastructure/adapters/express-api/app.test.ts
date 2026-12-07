@@ -8,7 +8,9 @@ import { TokenService } from '../../../../src/infrastructure/adapters/request-se
 
 const logger = { log: sinon.stub() };
 const tokens = new TokenService('demo', { get: async () => 'x'.repeat(32) });
-const app = createApp(new ApiController(createMigrateCode(logger), tokens, logger));
+const config = { corsOrigin: 'http://localhost:4200', trustedProxies: 0 };
+const controller = new ApiController(createMigrateCode(logger), tokens, logger);
+const app = createApp(controller, config);
 let bearer: string;
 const post = (body: object, target = app) => request(target).post('/api/migrations').set('Authorization', bearer).send(body);
 
@@ -49,12 +51,34 @@ describe('API', () => {
     expect((await login({ username: 'demo', password: 'no' })).status).to.equal(401);
     expect((await login({ username: 'demo' })).status).to.equal(400);
   });
+  it('envía cabeceras de seguridad', async () => {
+    const { headers } = await request(app).get('/health');
+    expect(headers).to.include({ 'x-content-type-options': 'nosniff' });
+    expect(headers).not.to.have.property('x-powered-by');
+  });
+  it('solo permite el origen del frontend', async () => {
+    const response = await request(app).get('/health').set('Origin', 'https://otro.example');
+    expect(response.headers['access-control-allow-origin']).to.equal('http://localhost:4200');
+  });
+  it('limita los intentos de login', async () => {
+    const limited = createApp(controller, config);
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++) {
+      statuses.push((await request(limited).post('/api/auth/login').send({ username: 'demo', password: 'no' })).status);
+    }
+    expect(statuses).to.deep.equal([...Array<number>(10).fill(401), 429]);
+  });
+  it('limita las migraciones por minuto', async () => {
+    const limited = createApp(controller, config);
+    for (let i = 0; i < 60; i++) await post({}, limited);
+    expect((await post({}, limited)).status).to.equal(429);
+  });
   it('responde 404 a una ruta desconocida', async () => {
     expect((await request(app).get('/otra')).status).to.equal(404);
   });
   it('no revela detalles de un error interno', async () => {
     const broken = new ApiController({ execute: () => { throw new Error('detalle interno'); } }, tokens, logger);
-    const response = await post({ source: 'X', target: 'node' }, createApp(broken));
+    const response = await post({ source: 'X', target: 'node' }, createApp(broken, config));
     expect(response.status).to.equal(500);
     expect(response.text).not.to.match(/detalle|at /);
   });
