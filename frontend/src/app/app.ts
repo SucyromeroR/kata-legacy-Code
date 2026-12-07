@@ -1,11 +1,12 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { AuthService } from './core/services/auth.service';
+import { Login } from './login/login';
 
 @Component({
-  imports: [],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [Login],
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('Legacy2Modern');
+  protected readonly auth = inject(AuthService);
 }

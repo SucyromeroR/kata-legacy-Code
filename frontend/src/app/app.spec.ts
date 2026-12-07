@@ -1,12 +1,15 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
-  it('muestra el título de la aplicación', async () => {
+  it('pide iniciar sesión', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Legacy2Modern');
+    expect(element.querySelector('app-login')).not.toBeNull();
   });
 });

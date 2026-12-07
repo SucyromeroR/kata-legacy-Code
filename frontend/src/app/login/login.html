@@ -1,0 +1,15 @@
+<form class="card login" (ngSubmit)="submit()">
+  <h2>Iniciar sesión</h2>
+  <label>
+    Usuario
+    <input name="username" autocomplete="username" required [(ngModel)]="username" />
+  </label>
+  <label>
+    Contraseña
+    <input name="password" type="password" autocomplete="current-password" required [(ngModel)]="password" />
+  </label>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <button class="primary" [disabled]="loading() || !username() || !password()">Entrar</button>
+</form>

@@ -1,3 +1,14 @@
+<header>
+  <div>
+    <h1>Legacy2Modern</h1>
+    <p>Migración de COBOL a Node.js</p>
+  </div>
+  @if (auth.loggedIn()) {
+    <button (click)="auth.logout()">Cerrar sesión</button>
+  }
+</header>
 <main>
-  <h1>{{ title() }}</h1>
+  @if (!auth.loggedIn()) {
+    <app-login />
+  }
 </main>
