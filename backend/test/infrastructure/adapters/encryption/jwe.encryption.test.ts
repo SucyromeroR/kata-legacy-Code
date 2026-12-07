@@ -1,8 +1,9 @@
 import { expect } from 'chai';
 import { CompactEncrypt, compactDecrypt, exportJWK, exportPKCS8, generateKeyPair, type CryptoKey } from 'jose';
+import { InvalidRequestError } from '../../../../src/application/errors/application-errors';
 import { JweEncryption } from '../../../../src/infrastructure/adapters/encryption/jwe.encryption';
 
-const status = (action: Promise<unknown>) => action.then(() => 200, (error) => error.status);
+const rejects = (action: Promise<unknown>) => action.then(() => false, (error) => error instanceof InvalidRequestError);
 
 describe('cifrado JWE', () => {
   let encryption: JweEncryption;
@@ -30,15 +31,15 @@ describe('cifrado JWE', () => {
   it('rechaza un mensaje alterado', async () => {
     const parts = (await seal('hola')).split('.');
     parts[3] = (parts[3]![0] === 'A' ? 'B' : 'A') + parts[3]!.slice(1);
-    expect(await status(encryption.decryptRequest(parts.join('.')))).to.equal(400);
-    expect(await status(encryption.decryptRequest('basura'))).to.equal(400);
+    expect(await rejects(encryption.decryptRequest(parts.join('.')))).to.equal(true);
+    expect(await rejects(encryption.decryptRequest('basura'))).to.equal(true);
   });
   it('rechaza un algoritmo no permitido', async () => {
-    expect(await status(encryption.decryptRequest(await seal('hola', 'A128GCM')))).to.equal(400);
+    expect(await rejects(encryption.decryptRequest(await seal('hola', 'A128GCM')))).to.equal(true);
   });
   it('rechaza una llave de cliente inválida', async () => {
     for (const key of [undefined, null, 'x', {}, { kty: 'EC', crv: 'P-256', x: 'AA', y: 'AA' }, { kty: 'oct', k: 'AA' }]) {
-      expect(await status(encryption.encryptResponse('hola', key)), JSON.stringify(key)).to.equal(400);
+      expect(await rejects(encryption.encryptResponse('hola', key)), JSON.stringify(key)).to.equal(true);
     }
   });
 });

@@ -1,6 +1,6 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import type { ApiController } from '../api/api-controller';
-import { HttpError } from '../api/http-error';
+import { HttpError, toHttpError } from '../api/http-error';
 import { parseJson } from '../request-security/request-validation';
 
 const MAX_BODY_BYTES = 150 * 1024;
@@ -20,9 +20,8 @@ export function createHandler(getController: () => Promise<ApiController>) {
       const response = await (route === 'POST /api/auth/login' ? controller.login(request) : controller.migrate(request));
       return respond(response.status, response.body);
     } catch (error) {
-      return error instanceof HttpError
-        ? respond(error.status, { error: error.message })
-        : respond(500, { error: 'Ocurrió un error interno.' });
+      const { status, message } = toHttpError(error);
+      return respond(status, { error: message });
     }
   };
 }

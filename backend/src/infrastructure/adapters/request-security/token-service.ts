@@ -1,14 +1,15 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { errors, jwtVerify, SignJWT } from 'jose';
+import { jwtVerify, SignJWT } from 'jose';
+import { AuthenticationError } from '../../../application/errors/application-errors';
+import type { AuthenticationPort } from '../../../application/ports/authentication.port';
 import type { SecretsPort } from '../../../application/ports/secrets.port';
-import { HttpError } from '../api/http-error';
 
 const ISSUER = 'legacy2modern';
 const AUDIENCE = 'legacy2modern-web';
 const MIN_SECRET_LENGTH = 32;
 
 /** Login simulado para la demo. En AWS lo reemplazaría Cognito. */
-export class TokenService {
+export class TokenService implements AuthenticationPort {
   constructor(
     private readonly user: string,
     private readonly secrets: SecretsPort,
@@ -17,7 +18,7 @@ export class TokenService {
   async login(username: string, password: string): Promise<string> {
     const validUser = sameText(username, this.user);
     const validPassword = sameText(password, await this.secrets.get('DEMO_PASSWORD'));
-    if (!validUser || !validPassword) throw new HttpError(401, 'Usuario o contraseña incorrectos.');
+    if (!validUser || !validPassword) throw new AuthenticationError('Usuario o contraseña incorrectos.');
 
     return new SignJWT()
       .setProtectedHeader({ alg: 'HS256' })
@@ -29,18 +30,17 @@ export class TokenService {
       .sign(await this.key());
   }
 
-  async verify(authorization: string | undefined): Promise<void> {
+  async verify(token: string | undefined): Promise<void> {
     const key = await this.key();
     try {
-      if (!authorization?.startsWith('Bearer ')) throw new errors.JWTInvalid();
-      await jwtVerify(authorization.slice('Bearer '.length), key, {
+      await jwtVerify(token ?? '', key, {
         algorithms: ['HS256'],
         issuer: ISSUER,
         audience: AUDIENCE,
         requiredClaims: ['exp', 'sub'],
       });
     } catch {
-      throw new HttpError(401, 'Debe iniciar sesión.');
+      throw new AuthenticationError('Debe iniciar sesión.');
     }
   }
 

@@ -1,7 +1,7 @@
 import { CompactEncrypt, compactDecrypt, importJWK, importPKCS8, type CryptoKey, type JWK } from 'jose';
+import { InvalidRequestError } from '../../../application/errors/application-errors';
 import type { EncryptionPort } from '../../../application/ports/encryption.port';
 import type { SecretsPort } from '../../../application/ports/secrets.port';
-import { HttpError } from '../api/http-error';
 
 /** JWE (RFC 7516): petición con RSA-OAEP-256 y respuesta con ECDH-ES, ambas con A256GCM. */
 export class JweEncryption implements EncryptionPort {
@@ -18,7 +18,7 @@ export class JweEncryption implements EncryptionPort {
       });
       return new TextDecoder().decode(plaintext);
     } catch {
-      throw new HttpError(400, 'No se pudo descifrar la petición.');
+      throw new InvalidRequestError('No se pudo descifrar la petición.');
     }
   }
 
@@ -42,6 +42,6 @@ async function importClientKey(value: unknown): Promise<CryptoKey> {
     if (kty !== 'EC' || crv !== 'P-256' || typeof x !== 'string' || typeof y !== 'string') throw new TypeError();
     return (await importJWK({ kty, crv, x, y }, 'ECDH-ES')) as CryptoKey;
   } catch {
-    throw new HttpError(400, 'La llave pública del cliente no es válida.');
+    throw new InvalidRequestError('La llave pública del cliente no es válida.');
   }
 }

@@ -72,6 +72,9 @@ describe('API', () => {
   it('responde 401 sin token', async () => {
     const response = await request(app).post('/api/migrations').send({ source: 'MOVE 1 TO A', target: 'node' });
     expect(response.status).to.equal(401);
+    for (const header of [bearer.replace('Bearer', 'Basic'), bearer.replace('Bearer ', '')]) {
+      expect((await request(app).post('/api/migrations').set('Authorization', header).send({})).status).to.equal(401);
+    }
   });
   it('responde 401 a credenciales incorrectas y 400 si faltan', async () => {
     const login = (body: object) => request(app).post('/api/auth/login').send(body);

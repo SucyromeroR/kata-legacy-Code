@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 import ts from 'typescript';
-import { parseProgram } from '../../../src/domain/cobol-reader/parser';
+import { parseProgram } from '../../../src/domain/program-parser/parser';
 import { readStatements } from '../../../src/domain/cobol-reader/statement-reader';
 import { NodeGenerator } from '../../../src/domain/code-generators/node.generator';
 import { createDefaultRules } from '../../../src/domain/migration-rules/rule-registry';

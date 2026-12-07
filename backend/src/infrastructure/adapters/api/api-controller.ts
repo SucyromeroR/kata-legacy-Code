@@ -1,10 +1,9 @@
+import type { AuthenticationPort } from '../../../application/ports/authentication.port';
 import type { EncryptionPort } from '../../../application/ports/encryption.port';
 import type { LoggerPort } from '../../../application/ports/logger.port';
 import type { MigrateCodePort } from '../../../application/ports/migrate-code.port';
-import { InvalidMigrationError, MigrationTimeoutError } from '../../../domain/errors/migration-errors';
 import { parseMigrationRequest, textField } from '../request-security/request-validation';
-import type { TokenService } from '../request-security/token-service';
-import { HttpError } from './http-error';
+import { toHttpError } from './http-error';
 
 export interface ApiRequest {
   readonly requestId: string;
@@ -21,20 +20,20 @@ export interface ApiResponse {
 export class ApiController {
   constructor(
     private readonly migrateCode: MigrateCodePort,
-    private readonly tokens: TokenService,
+    private readonly authentication: AuthenticationPort,
     private readonly encryption: EncryptionPort,
     private readonly logger: LoggerPort,
   ) {}
 
   login(request: ApiRequest): Promise<ApiResponse> {
     return this.respond(request, async () => ({
-      token: await this.tokens.login(textField(request.body, 'username'), textField(request.body, 'password')),
+      token: await this.authentication.login(textField(request.body, 'username'), textField(request.body, 'password')),
     }));
   }
 
   migrate(request: ApiRequest): Promise<ApiResponse> {
     return this.respond(request, async () => {
-      await this.tokens.verify(request.authorization);
+      await this.authentication.verify(bearerToken(request.authorization));
       const message = await this.encryption.decryptRequest(textField(request.body, 'payload'));
       const { source, target, clientPublicKey } = parseMigrationRequest(message);
       const result = this.migrateCode.execute({ requestId: request.requestId, source, target });
@@ -57,9 +56,6 @@ export class ApiController {
   }
 }
 
-function toHttpError(error: unknown): HttpError {
-  if (error instanceof HttpError) return error;
-  if (error instanceof InvalidMigrationError) return new HttpError(400, error.message);
-  if (error instanceof MigrationTimeoutError) return new HttpError(422, 'La migración superó el tiempo límite.');
-  return new HttpError(500, 'Ocurrió un error interno.');
+function bearerToken(authorization: string | undefined): string | undefined {
+  return authorization?.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : undefined;
 }

@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { parseProgram } from '../../../src/domain/cobol-reader/parser';
+import { parseProgram } from '../../../src/domain/program-parser/parser';
 import { readStatements } from '../../../src/domain/cobol-reader/statement-reader';
 import { buildReport } from '../../../src/domain/migration-report/report-builder';
 import { createDefaultRules } from '../../../src/domain/migration-rules/rule-registry';

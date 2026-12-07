@@ -1,4 +1,4 @@
-import { parseProgram } from '../../domain/cobol-reader/parser';
+import { parseProgram } from '../../domain/program-parser/parser';
 import { readStatements } from '../../domain/cobol-reader/statement-reader';
 import type { GeneratorRegistry } from '../../domain/code-generators/code-generator';
 import { InvalidMigrationError, MigrationTimeoutError } from '../../domain/errors/migration-errors';

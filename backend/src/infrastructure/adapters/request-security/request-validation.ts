@@ -1,4 +1,4 @@
-import { HttpError } from '../api/http-error';
+import { InvalidRequestError } from '../../../application/errors/application-errors';
 
 export function field(body: unknown, name: string): unknown {
   return typeof body === 'object' && body !== null && Object.hasOwn(body, name) ? (body as Record<string, unknown>)[name] : undefined;
@@ -6,7 +6,7 @@ export function field(body: unknown, name: string): unknown {
 
 export function textField(body: unknown, name: string): string {
   const value = field(body, name);
-  if (typeof value !== 'string') throw new HttpError(400, `El campo ${name} es obligatorio.`);
+  if (typeof value !== 'string') throw new InvalidRequestError(`El campo ${name} es obligatorio.`);
   return value;
 }
 
@@ -26,6 +26,6 @@ export function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
-    throw new HttpError(400, 'La petición no es válida.');
+    throw new InvalidRequestError('La petición no es válida.');
   }
 }
