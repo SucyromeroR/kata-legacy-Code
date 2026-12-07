@@ -3,16 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "express": "^5.3.0"
+    "@aws-sdk/client-secrets-manager": "^3.1185.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jose": "^6.3.0"
   },
   "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
     "@types/chai": "^5.2.3",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/mocha": "^10.0.10",
     "@types/node": "^24.19.4",
     "@types/sinon": "^22.0.2",
     "@types/supertest": "^7.2.1",
     "chai": "^6.3.0",
+    "esbuild": "^0.28.2",
     "mocha": "^12.0.3",
     "nyc": "^18.0.0",
     "sinon": "^22.1.0",
