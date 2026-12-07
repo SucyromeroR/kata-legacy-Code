@@ -37,7 +37,7 @@ export type LoopStatement = NodeBase & {
   readonly condition: Expression;
   readonly body: AstNode[];
 };
-export type AssignStatement = NodeBase & { readonly kind: 'AssignStatement'; readonly target: string; readonly value: Operand };
+export type AssignStatement = NodeBase & { readonly kind: 'AssignStatement'; readonly target: string; readonly value: Expression };
 export type VariableDeclaration = NodeBase & {
   readonly kind: 'VariableDeclaration';
   readonly name: string;
