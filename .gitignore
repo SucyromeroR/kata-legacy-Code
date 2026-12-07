@@ -26,3 +26,6 @@ keys/
 .idea/
 .vscode/
 *.log
+
+# Generado por npm run setup
+frontend/src/environments/environment.ts

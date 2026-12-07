@@ -12,6 +12,10 @@
   },
   "scripts": {
     "test": "npm test -w backend && npm test -w frontend -- --watch=false",
-    "coverage": "npm run coverage -w backend"
+    "coverage": "npm run coverage -w backend",
+    "setup": "node scripts/setup.mjs",
+    "prestart": "npm run setup",
+    "start": "node scripts/start.mjs",
+    "pretest": "npm run setup"
   }
 }

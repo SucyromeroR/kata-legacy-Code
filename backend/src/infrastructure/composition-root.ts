@@ -4,6 +4,7 @@ import { GeneratorRegistry } from '../domain/code-generators/code-generator';
 import { NodeGenerator } from '../domain/code-generators/node.generator';
 import { createDefaultRules } from '../domain/migration-rules/rule-registry';
 import { ApiController } from './adapters/api/api-controller';
+import { JweEncryption } from './adapters/encryption/jwe.encryption';
 import { ConsoleLogger } from './adapters/logging/console.logger';
 import { TokenService } from './adapters/request-security/token-service';
 import { EnvSecrets } from './adapters/secrets/env.secrets';
@@ -16,5 +17,11 @@ export function createMigrateCode(logger: LoggerPort): MigrateCodeUseCase {
 
 export function createController(config: Config): ApiController {
   const logger = new ConsoleLogger();
-  return new ApiController(createMigrateCode(logger), new TokenService(config.demoUser, new EnvSecrets()), logger);
+  const secrets = new EnvSecrets();
+  return new ApiController(
+    createMigrateCode(logger),
+    new TokenService(config.demoUser, secrets),
+    new JweEncryption(secrets),
+    logger,
+  );
 }

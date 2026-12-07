@@ -10,6 +10,22 @@ export function textField(body: unknown, name: string): string {
   return value;
 }
 
-export function parseMigrationRequest(body: unknown): { source: string; target: string } {
-  return { source: textField(body, 'source'), target: textField(body, 'target') };
+export interface MigrationRequest {
+  readonly source: string;
+  readonly target: string;
+  readonly clientPublicKey: unknown;
+}
+
+/** Recibe el contenido ya descifrado. */
+export function parseMigrationRequest(message: string): MigrationRequest {
+  const body = parseJson(message);
+  return { source: textField(body, 'source'), target: textField(body, 'target'), clientPublicKey: field(body, 'clientPublicKey') };
+}
+
+export function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new HttpError(400, 'La petición no es válida.');
+  }
 }

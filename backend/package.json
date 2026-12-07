@@ -36,7 +36,7 @@
     "test": "mocha",
     "precoverage": "npm run clean && npm run build",
     "coverage": "nyc mocha",
-    "start": "node dist/src/server.js",
+    "start": "node --env-file=../.env dist/src/server.js",
     "prestart": "npm run build"
   }
 }

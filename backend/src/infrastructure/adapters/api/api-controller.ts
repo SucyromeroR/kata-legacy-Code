@@ -1,3 +1,4 @@
+import type { EncryptionPort } from '../../../application/ports/encryption.port';
 import type { LoggerPort } from '../../../application/ports/logger.port';
 import type { MigrateCodePort } from '../../../application/ports/migrate-code.port';
 import { InvalidMigrationError, MigrationTimeoutError } from '../../../domain/errors/migration-errors';
@@ -21,6 +22,7 @@ export class ApiController {
   constructor(
     private readonly migrateCode: MigrateCodePort,
     private readonly tokens: TokenService,
+    private readonly encryption: EncryptionPort,
     private readonly logger: LoggerPort,
   ) {}
 
@@ -33,8 +35,10 @@ export class ApiController {
   migrate(request: ApiRequest): Promise<ApiResponse> {
     return this.respond(request, async () => {
       await this.tokens.verify(request.authorization);
-      const { source, target } = parseMigrationRequest(request.body);
-      return this.migrateCode.execute({ requestId: request.requestId, source, target });
+      const message = await this.encryption.decryptRequest(textField(request.body, 'payload'));
+      const { source, target, clientPublicKey } = parseMigrationRequest(message);
+      const result = this.migrateCode.execute({ requestId: request.requestId, source, target });
+      return { payload: await this.encryption.encryptResponse(JSON.stringify(result), clientPublicKey) };
     });
   }
 
